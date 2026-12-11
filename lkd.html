@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Thi Trắc Nghiệm Luật Kinh Doanh - Giữa Kỳ</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --bg-color: #f4f6f9;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px 14px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+        }
+
+        /* Pill Tabs Style theo mẫu hình ảnh */
+        .chapter-pills {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e9ecef;
+            scrollbar-width: thin;
+        }
+
+        .chapter-pills::-webkit-scrollbar {
+            height: 5px;
+        }
+        .chapter-pills::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .pill-btn {
+            border: 1px solid #d0d7de;
+            background: #ffffff;
+            color: #333333;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .pill-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .pill-btn.active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border-color: var(--primary-color);
+            box-shadow: 0 3px 10px rgba(0, 123, 255, 0.35);
+        }
+
+        /* Header & Stats */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f2f5;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .badge-chapter {
+            display: inline-block;
+            background: #e7f1ff;
+            color: var(--primary-color);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .stat-item {
+            font-size: 0.92rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .stat-correct { color: var(--success-color); border-color: #bbf7d0; background: #f0fdf4; }
+        .stat-wrong { color: var(--danger-color); border-color: #fecaca; background: #fef2f2; }
+
+        /* Question Box */
+        .question-box {
+            margin-bottom: 26px;
+        }
+
+        .question-text {
+            font-size: 1.22rem;
+            font-weight: 600;
+            margin-bottom: 22px;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: #ffffff;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background-color: #f8faff;
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda !important;
+            border-color: var(--success-color) !important;
+            color: #155724 !important;
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da !important;
+            border-color: var(--danger-color) !important;
+            color: #721c24 !important;
+            opacity: 0.85;
+        }
+
+        /* Explanation Box */
+        .explanation {
+            display: none;
+            margin-top: 22px;
+            padding: 18px 20px;
+            background-color: #fff9e6;
+            border-left: 5px solid #ffc107;
+            border-radius: 8px;
+            color: #744210;
+            animation: fadeIn 0.35s ease-out;
+        }
+
+        .explanation h4 {
+            margin: 0 0 8px 0;
+            font-size: 1rem;
+            color: #854d0e;
+        }
+
+        .action-btn { 
+            width: 100%; 
+            margin-top: 20px; 
+            padding: 14px; 
+            font-size: 1.1rem; 
+            font-weight: 700;
+            border-radius: 10px;
+            display: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            animation: fadeIn 0.3s;
+        }
+
+        .footer-controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: #64748b; color: white; }
+        .btn-secondary:hover:not(:disabled) { background-color: #475569; }
+        .btn-warning { background-color: #f59e0b; color: white; }
+        .btn-warning:hover:not(:disabled) { background-color: #d97706; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-success:hover:not(:disabled) { background-color: #218838; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== MENU DANH SÁCH CÂU HỎI BÊN TAY PHẢI ===== */
+        .question-menu-btn {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 1001;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary-color);
+            color: #fff;
+            font-size: 24px;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .question-menu-btn:hover {
+            transform: scale(1.06);
+            background: var(--primary-hover);
+        }
+
+        .question-menu-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(2px);
+        }
+
+        .question-menu-overlay.show {
+            display: block;
+        }
+
+        .question-menu {
+            position: fixed;
+            top: 0;
+            right: -390px;
+            z-index: 1000;
+            width: 360px;
+            max-width: 90vw;
+            height: 100vh;
+            box-sizing: border-box;
+            background: #ffffff;
+            box-shadow: -6px 0 25px rgba(0, 0, 0, 0.16);
+            padding: 24px 20px;
+            overflow-y: auto;
+            transition: right 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-menu.show {
+            right: 0;
+        }
+
+        .question-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .question-menu-header h3 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 1.18rem;
+        }
+
+        .question-menu-close {
+            border: none;
+            background: #f1f5f9;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            color: #64748b;
+        }
+
+        .question-menu-info {
+            margin: 0 0 14px;
+            color: #64748b;
+            font-size: 0.88rem;
+        }
+
+        .question-list {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .question-number-btn {
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 8px;
+            padding: 10px 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.82rem;
+            transition: all 0.15s ease;
+        }
+
+        .question-number-btn:hover {
+            background: #e7f1ff;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .question-number-btn.current {
+            background: var(--primary-color);
+            color: #ffffff;
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 6px rgba(0,123,255,0.3);
+        }
+
+        .question-number-btn.correct-mark {
+            border-color: #86efac;
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .question-number-btn.wrong-mark {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 650px) {
+            .container { padding: 18px 14px; }
+            .question-text { font-size: 1.1rem; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .pill-btn { padding: 7px 14px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Nút 3 gạch mở danh sách câu hỏi bên phải -->
+<button class="question-menu-btn" id="question-menu-btn" onclick="toggleQuestionMenu()" aria-label="Mở danh sách câu hỏi">☰</button>
+
+<!-- Lớp nền làm mờ khi mở danh sách -->
+<div class="question-menu-overlay" id="question-menu-overlay" onclick="closeQuestionMenu()"></div>
+
+<!-- Drawer danh sách câu hỏi bên tay phải -->
+<aside class="question-menu" id="question-menu">
+    <div class="question-menu-header">
+        <h3 id="menu-heading">📚 Danh sách câu hỏi</h3>
+        <button class="question-menu-close" onclick="closeQuestionMenu()" aria-label="Đóng">✕</button>
+    </div>
+    <p class="question-menu-info" id="question-menu-info">Đang hiển thị danh sách câu hỏi.</p>
+    <div class="question-list" id="question-list"></div>
+</aside>
+
+<div class="container">
+    <!-- Phân chia chương theo kiểu Pill Tabs -->
+    <div class="chapter-pills">
+        <button class="pill-btn active" id="pill-GK" onclick="selectChapter('GK')">Giữa kỳ (98 câu)</button>
+    </div>
+
+    <div class="header">
+        <div>
+            <span class="badge-chapter" id="chapter-badge">Đề mục: Kiểm tra Giữa kỳ (Luật Doanh nghiệp 2020)</span>
+            <h1 class="title" id="page-title">Luật Kinh Doanh: Kiểm Tra Giữa Kỳ (98 Câu)</h1>
+        </div>
+        <div class="stats">
+            <span class="stat-item stat-correct">Đúng: <span id="score">0</span></span>
+            <span class="stat-item stat-wrong">Sai: <span id="wrongCount">0</span></span>
+        </div>
+    </div>
+
+    <!-- Alert khi ở chế độ ôn câu sai -->
+    <div id="review-alert" style="display:none; background: #cce5ff; color: #004085; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-weight: 500;">
+        ⚠️ Đang trong chế độ ôn lại các câu đã làm sai.
+    </div>
+
+    <div class="question-box">
+        <div class="question-text" id="q-text">Đang tải câu hỏi...</div>
+        
+        <div class="options-grid" id="options-container">
+            <!-- Nút các đáp án A, B, C, D -->
+        </div>
+
+        <button class="btn btn-success action-btn" id="btn-action" onclick="changeQuestion(1)">Câu tiếp theo ❯</button>
+
+        <div class="explanation" id="explanation-area">
+            <h4>💡 Giải thích chi tiết & Đáp án:</h4>
+            <div id="explanation-text"></div>
+        </div>
+    </div>
+
+    <div class="footer-controls">
+        <button class="btn btn-secondary" id="btn-prev" onclick="changeQuestion(-1)">❮ Câu trước</button>
+        <button class="btn btn-warning" onclick="toggleReviewMode()" id="btn-review">Ôn câu sai (0)</button>
+        <button class="btn btn-secondary" onclick="shuffleQuestions()">🔀 Trộn câu hỏi</button>
+    </div>
+</div>
+
+<script>
+    // 98 CÂU HỎI GIỮA KỲ
+    const rawQuestionsData = [
+  {
+    "id": 1,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 1,
+    "question": "Câu 1: Cổ đông của công ty cổ phần là:",
+    "options": [
+      "A. Tổ chức",
+      "B. Cá nhân",
+      "C. Cá nhân và tổ chức",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 3 Điều 4 Luật Doanh nghiệp 2020]<\/b> Cổ đông là cá nhân, tổ chức sở hữu ít nhất một cổ phần của công ty cổ phần (tối thiểu 03 cổ đông). Do đó cổ đông có thể chỉ là tổ chức, chỉ là cá nhân, hoặc gồm cả cá nhân và tổ chức. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 2,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 2,
+    "question": "Câu 2: Cổ đông phổ thông công ty cổ phần được nhận cổ tức theo những điều kiện nào sau đây:",
+    "options": [
+      "A. Cố định hàng năm",
+      "B. Phụ thuộc vào tình hình hoạt động kinh doanh",
+      "C. Ưu tiên hơn so với các cổ đông khác trong công ty",
+      "D. Mức cao hơn so với lãi suất tiền gửi ngân hàng"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Điều 115 & Điều 135 Luật Doanh nghiệp 2020]<\/b> Cổ đông phổ thông nhận cổ tức theo quyết định của Đại hội đồng cổ đông, phụ thuộc vào lợi nhuận và tình hình hoạt động kinh doanh của công ty (không cố định như cổ phần ưu đãi cổ tức). <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 3,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 3,
+    "question": "Câu 3: Công ty cổ phần chỉ được trả cổ tức cho cổ phần phổ thông với mức / khi:",
+    "options": [
+      "A. Công ty đã hoàn thành nghĩa vụ thuế và các nghĩa vụ tài chính khác theo quy định của pháp luật",
+      "B. Đã trích lập các quỹ công ty và bù đắp đủ lỗ trước đó theo quy định của pháp luật và điều lệ công ty",
+      "C. Ngay sau khi trả hết số cổ tức đã định, công ty vẫn bảo đảm thanh toán đủ các khoản nợ và nghĩa vụ tài sản khác đến hạn",
+      "D. Theo quyết định của Đại hội đồng cổ đông"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Điều 135 Luật Doanh nghiệp 2020]<\/b> Lưu ý đề gốc dùng từ 'với mức:' nên khớp với Khoản 3 Điều 135 (mức cổ tức do ĐHĐCĐ quyết định). Còn A, B, C là 03 điều kiện bắt buộc để được trả cổ tức tại Khoản 2 Điều 135. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 4,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 4,
+    "question": "Câu 4: Đáp án nào sau đây là đúng:",
+    "options": [
+      "A. Cổ phần phổ thông không thể chuyển đổi thành cổ phần ưu đãi",
+      "B. Cổ phần ưu đãi không thể chuyển đổi thành cổ phần phổ thông theo nghị quyết của Đại hội đồng cổ đông",
+      "C. Cổ phần ưu đãi có thể chuyển đổi thành cổ phần phổ thông theo nghị quyết của Đại hội đồng cổ đông",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 5 Điều 114 Luật Doanh nghiệp 2020]<\/b> Cổ phần phổ thông không thể chuyển đổi thành cổ phần ưu đãi. Cổ phần ưu đãi có thể chuyển đổi thành cổ phần phổ thông theo nghị quyết của Đại hội đồng cổ đông (ngân hàng đề chọn C). <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 5,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 5,
+    "question": "Câu 5: Đại hội đồng cổ đông có thể thông qua nghị quyết bằng hình thức nào:",
+    "options": [
+      "A. Biểu quyết tại cuộc họp",
+      "B. Lấy ý kiến bằng văn bản",
+      "C. A và B đều sai",
+      "D. A và B đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 147 Luật Doanh nghiệp 2020]<\/b> Đại hội đồng cổ đông thông qua nghị quyết thuộc thẩm quyền bằng hình thức biểu quyết tại cuộc họp hoặc lấy ý kiến bằng văn bản. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 6,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 6,
+    "question": "Câu 6: Cổ đông, nhóm cổ đông có thể yêu cầu Tòa án hủy bỏ nghị quyết hoặc biên bản họp hoặc biên bản kết quả kiểm phiếu của Đại hội đồng cổ đông trong thời hạn bao lâu kể từ ngày nhận được nghị quyết:",
+    "options": [
+      "A. 90 ngày",
+      "B. 60 ngày",
+      "C. 45 ngày",
+      "D. 30 ngày"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Điều 151 Luật Doanh nghiệp 2020]<\/b> Thời hạn yêu cầu Tòa án hoặc Trọng tài xem xét, hủy bỏ nghị quyết ĐHĐCĐ là 90 ngày kể từ ngày nhận được nghị quyết hoặc biên bản họp/kiểm phiếu. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 7,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 7,
+    "question": "Câu 7: Cổ đông phổ thông có các quyền nào sau đây:",
+    "options": [
+      "A. Tham dự, phát biểu trong cuộc họp Đại hội đồng cổ đông",
+      "B. Thực hiện quyền biểu quyết trực tiếp hoặc thông qua người đại diện theo ủy quyền",
+      "C. Có số phiếu biểu quyết tương ứng với số cổ phần",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Điểm a Khoản 1 Điều 115 Luật Doanh nghiệp 2020]<\/b> Cổ đông phổ thông có đầy đủ các quyền dự họp, phát biểu, biểu quyết trực tiếp/ủy quyền và mỗi cổ phần phổ thông có 01 phiếu biểu quyết. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 8,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 8,
+    "question": "Câu 8: Cổ đông phổ thông có quyền nào sau đây:",
+    "options": [
+      "A. Bảo mật các thông tin",
+      "B. Tham dự, phát biểu trong cuộc họp Đại hội đồng cổ đông",
+      "C. Không được thực hiện quyền biểu quyết trực tiếp hoặc thông qua người đại diện theo ủy quyền",
+      "D. Chấp hành quyền thông qua người đại diện theo ủy quyền"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Điều 115 & Điều 119 Luật Doanh nghiệp 2020]<\/b> Tham dự, phát biểu trong cuộc họp ĐHĐCĐ là quyền của cổ đông phổ thông (Điều 115). Bảo mật thông tin là nghĩa vụ của cổ đông (Khoản 5 Điều 119). <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 9,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 9,
+    "question": "Câu 9: Chủ thể nào trong công ty cổ phần có quyền chấp thuận hợp đồng, giao dịch giữa công ty với người có liên quan:",
+    "options": [
+      "A. Hội đồng quản trị chấp thuận",
+      "B. Đại hội đồng cổ đông chấp thuận",
+      "C. A và B đúng",
+      "D. A và B sai"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Điều 167 Luật Doanh nghiệp 2020]<\/b> Tùy giá trị giao dịch (dưới 35% hay từ 35% tổng tài sản trở lên, hoặc vay/bảo lãnh từ 10% trở lên với cổ đông từ 51%), thẩm quyền thuộc về HĐQT hoặc ĐHĐCĐ. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 10,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 10,
+    "question": "Câu 10: Cổ đông sở hữu cổ phần ưu đãi cổ tức có quyền:",
+    "options": [
+      "A. Nhận cổ tức theo quy định",
+      "B. Nhận phần tài sản còn lại tương ứng với tỷ lệ sở hữu cổ phần tại công ty",
+      "C. Quyền khác như cổ đông phổ thông (trừ quyền biểu quyết, dự họp ĐHĐCĐ, đề cử)",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 2 Điều 117 Luật Doanh nghiệp 2020]<\/b> Cổ đông ưu đãi cổ tức được nhận cổ tức ưu đãi, nhận phần tài sản còn lại khi giải thể/phá sản và các quyền khác như cổ đông phổ thông (trừ biểu quyết, dự họp ĐHĐCĐ, đề cử). <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 11,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 11,
+    "question": "Câu 11: Công ty cổ phần có thể giảm vốn điều lệ trong trường hợp nào sau đây:",
+    "options": [
+      "A. Công ty hoàn trả một phần vốn góp cho cổ đông theo tỷ lệ sở hữu cổ phần của họ trong công ty nếu công ty đã hoạt động kinh doanh liên tục từ 2 năm trở lên",
+      "B. Công ty mua lại cổ phần đã bán theo quy định tại Điều 132 và Điều 133 của Luật Doanh nghiệp hiện hành",
+      "C. Vốn điều lệ không được các cổ đông thanh toán đầy đủ và đúng hạn theo quy định tại Điều 113 của Luật Doanh nghiệp hiện hành",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 5 Điều 112 Luật Doanh nghiệp 2020]<\/b> Công ty cổ phần giảm vốn điều lệ trong cả 3 trường hợp nêu tại A, B và C. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 12,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 12,
+    "question": "Câu 12: Cơ quan có thẩm quyền quyết định cao nhất của công ty cổ phần là:",
+    "options": [
+      "A. Đại hội đồng cổ đông",
+      "B. Hội đồng quản trị",
+      "C. Tổng giám đốc",
+      "D. Ban kiểm soát"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 1 Điều 138 Luật Doanh nghiệp 2020]<\/b> Đại hội đồng cổ đông gồm tất cả cổ đông có quyền biểu quyết, là cơ quan quyết định cao nhất của công ty cổ phần. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 13,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 13,
+    "question": "Câu 13: Nội dung nào sau đây phải được thông qua bằng hình thức biểu quyết tại cuộc họp Đại hội đồng cổ đông (nếu Điều lệ không quy định khác):",
+    "options": [
+      "A. Sửa đổi, bổ sung nội dung của Điều lệ công ty",
+      "B. Định hướng phát triển công ty",
+      "C. Loại cổ phần và tổng số cổ phần của từng loại",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 2 Điều 147 Luật Doanh nghiệp 2020]<\/b> Cả 3 nội dung trên đều bắt buộc thông qua bằng biểu quyết tại cuộc họp ĐHĐCĐ nếu Điều lệ công ty không quy định khác. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 14,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 14,
+    "question": "Câu 14: Trường hợp nào sau đây được xem là không hợp lệ đối với việc cổ đông gửi phiếu lấy ý kiến bằng văn bản để thông qua nghị quyết Đại hội đồng cổ đông:",
+    "options": [
+      "A. Các phiếu lấy ý kiến gửi về công ty sau thời hạn đã xác định tại nội dung phiếu lấy ý kiến",
+      "B. Đã bị mở trong trường hợp gửi thư và bị tiết lộ trong trường hợp gửi fax, điện tử",
+      "C. A và B đều sai",
+      "D. A và B đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 4 Điều 149 Luật Doanh nghiệp 2020]<\/b> Phiếu gửi sau thời hạn hoặc đã bị mở (gửi thư) / tiết lộ (gửi fax, email) đều không hợp lệ. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 15,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 15,
+    "question": "Câu 15: Theo Luật Doanh nghiệp hiện hành, người đại diện theo pháp luật của doanh nghiệp có trách nhiệm nào dưới đây:",
+    "options": [
+      "A. Trung thực, cẩn trọng, tốt nhất nhằm bảo đảm lợi ích hợp pháp của doanh nghiệp",
+      "B. Trung thành với lợi ích của doanh nghiệp",
+      "C. Không lạm dụng địa vị, chức vụ và sử dụng thông tin, bí quyết, cơ hội kinh doanh, tài sản khác của doanh nghiệp để tư lợi hoặc phục vụ lợi ích của tổ chức, cá nhân khác",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 13 Luật Doanh nghiệp 2020]<\/b> Người đại diện theo pháp luật có đầy đủ 3 trách nhiệm nêu tại A, B, C. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 16,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 16,
+    "question": "Câu 16: Chủ thể nào sau đây không được tham gia thành lập doanh nghiệp:",
+    "options": [
+      "A. Người đã từng bị kết án vì tội lừa đảo (đã xóa án tích)",
+      "B. Cán bộ, công chức nhà nước theo quy định của Luật Cán bộ, công chức và Luật Viên chức",
+      "C. Người Việt Nam định cư tại nước ngoài",
+      "D. Người có quốc tịch nước ngoài"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Điểm b Khoản 2 Điều 17 Luật Doanh nghiệp 2020]<\/b> Cán bộ, công chức, viên chức bị cấm thành lập và quản lý doanh nghiệp tại Việt Nam. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 17,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 17,
+    "question": "Câu 17: Điều lệ công ty được hiểu là:",
+    "options": [
+      "A. Bản cam kết về việc thực hiện kinh doanh theo đúng pháp luật",
+      "B. Bản cam kết của tất cả các thành viên về việc thành lập, tổ chức quản lý và tổ chức hoạt động của công ty",
+      "C. Bản cam kết giữa các thành viên của công ty trong việc chia lợi nhuận",
+      "D. Bản cam kết đối với khách hàng"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Điều 24 Luật Doanh nghiệp 2020]<\/b> Điều lệ công ty là bản thỏa thuận, cam kết của các thành viên/cổ đông về việc thành lập, tổ chức quản lý và hoạt động của công ty. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 18,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 18,
+    "question": "Câu 18: Trong thời hạn bao nhiêu ngày làm việc kể từ ngày cấp Giấy chứng nhận đăng ký doanh nghiệp, Cơ quan đăng ký kinh doanh phải gửi thông tin đăng ký doanh nghiệp đến cơ quan thuế, cơ quan thống kê, cơ quan quản lý lao động:",
+    "options": [
+      "A. 5",
+      "B. 7",
+      "C. 10",
+      "D. 15"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 1 Điều 32 Luật Doanh nghiệp 2020]<\/b> Thời hạn là 05 ngày làm việc kể từ ngày cấp Giấy chứng nhận đăng ký doanh nghiệp. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 19,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 19,
+    "question": "Câu 19: Đáp án nào sau đây không phải là một trong các hình thức chào bán cổ phần trong công ty cổ phần:",
+    "options": [
+      "A. Chào bán cổ phần cho cổ đông hiện hữu",
+      "B. Chào bán cổ phần ra công chúng",
+      "C. Chào bán cổ phần ưu đãi biểu quyết",
+      "D. Chào bán cổ phần riêng lẻ"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 2 Điều 123 Luật Doanh nghiệp 2020]<\/b> Chào bán cổ phần gồm 3 hình thức: cho cổ đông hiện hữu, chào bán riêng lẻ và chào bán ra công chúng. Không có 'chào bán cổ phần ưu đãi biểu quyết'. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 20,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 20,
+    "question": "Câu 20: Trường hợp cổ đông là cá nhân chết thì người thừa kế nào sau đây trở thành cổ đông của công ty:",
+    "options": [
+      "A. Người thừa kế theo di chúc",
+      "B. Người thừa kế theo pháp luật",
+      "C. A và B đúng",
+      "D. A và B sai"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 3 Điều 127 Luật Doanh nghiệp 2020]<\/b> Người thừa kế theo di chúc hoặc theo pháp luật của cổ đông chết trở thành cổ đông của công ty. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 21,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 21,
+    "question": "Câu 21: Giá bán cổ phần không được thấp hơn giá thị trường, TRỪ trường hợp nào sau đây:",
+    "options": [
+      "A. Cổ phần bán lần đầu cho những người không phải cổ đông sáng lập",
+      "B. Cổ phần bán cho người lao động ngoài chương trình lựa chọn",
+      "C. Cổ phần bán cho đối tác chiến lược không qua đại hội",
+      "D. Cổ phần bán sau 3 năm thành lập cho cổ đông lớn"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 2 Điều 126 Luật Doanh nghiệp 2020]<\/b> Giá bán cổ phần không được thấp hơn giá thị trường, trừ 04 trường hợp ngoại lệ, trong đó có cổ phần bán lần đầu cho những người không phải là cổ đông sáng lập. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 22,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 22,
+    "question": "Câu 22: Kể từ ngày số thành viên bị giảm quá 1/3, Hội đồng quản trị phải triệu tập Đại hội đồng cổ đông để bầu bổ sung thành viên Hội đồng quản trị trong thời hạn bao nhiêu ngày?",
+    "options": [
+      "A. 60 ngày",
+      "B. 50 ngày",
+      "C. 45 ngày",
+      "D. 35 ngày"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Điểm a Khoản 4 Điều 160 Luật Doanh nghiệp 2020]<\/b> Thời hạn triệu tập họp ĐHĐCĐ để bầu bổ sung thành viên HĐQT là 60 ngày kể từ ngày số thành viên bị giảm quá 1/3. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 23,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 23,
+    "question": "Câu 23: Đại hội đồng cổ đông miễn nhiệm thành viên Hội đồng quản trị trong trường hợp nào sau đây:",
+    "options": [
+      "A. Không có đủ tiêu chuẩn và điều kiện theo quy định tại Điều 155 của Luật Doanh nghiệp",
+      "B. Có đơn từ chức và được chấp thuận",
+      "C. Trường hợp khác theo quy định của Điều lệ công ty",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 160 Luật Doanh nghiệp 2020]<\/b> ĐHĐCĐ miễn nhiệm thành viên HĐQT trong cả 3 trường hợp A, B và C. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 24,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 24,
+    "question": "Câu 24: Cổ đông phổ thông trong công ty cổ phần có quyền:",
+    "options": [
+      "A. Nhận cổ tức với mức theo quyết định của Đại hội đồng cổ đông",
+      "B. Xem xét, tra cứu và trích lục thông tin về tên và địa chỉ liên lạc trong danh sách cổ đông có quyền biểu quyết, yêu cầu sửa đổi thông tin không chính xác của mình",
+      "C. Khi công ty giải thể hoặc phá sản, được nhận một phần tài sản còn lại tương ứng với tỷ lệ sở hữu cổ phần tại công ty",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 115 Luật Doanh nghiệp 2020]<\/b> Tất cả các quyền A, B, C đều là quyền cơ bản của cổ đông phổ thông. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 25,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 25,
+    "question": "Câu 25: Chủ thể nào có thẩm quyền quyết định mức cổ tức hàng năm của công ty cổ phần:",
+    "options": [
+      "A. Giám đốc (Tổng giám đốc)",
+      "B. Hội đồng quản trị",
+      "C. Đại hội đồng cổ đông",
+      "D. Hội đồng quản trị và Đại hội đồng cổ đông"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Điểm c Khoản 2 Điều 138 Luật Doanh nghiệp 2020]<\/b> Đại hội đồng cổ đông có quyền quyết định mức cổ tức hằng năm của từng loại cổ phần. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 26,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 26,
+    "question": "Câu 26: Kể từ ngày công ty được cấp Giấy chứng nhận đăng ký doanh nghiệp, ưu đãi biểu quyết của cổ đông sáng lập có hiệu lực trong thời hạn:",
+    "options": [
+      "A. 1 năm",
+      "B. 2 năm",
+      "C. 3 năm",
+      "D. 4 năm"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 1 Điều 116 Luật Doanh nghiệp 2020]<\/b> Cổ phần ưu đãi biểu quyết của cổ đông sáng lập có hiệu lực trong 03 năm kể từ ngày công ty được cấp GCNĐKDN. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 27,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 27,
+    "question": "Câu 27: Chào bán cổ phần có thể thực hiện theo các hình thức nào sau đây:",
+    "options": [
+      "A. Chào bán cổ phần cho cổ đông hiện hữu",
+      "B. Chào bán cổ phần riêng lẻ",
+      "C. Chào bán cổ phần ra công chúng",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 2 Điều 123 Luật Doanh nghiệp 2020]<\/b> Gồm đủ cả 3 hình thức A, B và C. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 28,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 28,
+    "question": "Câu 28: Công ty cổ phần Thương mại Dịch vụ Huy Hoàng thành lập ngày 12/03/2020, có vốn điều lệ là 25 tỷ, do 5 cổ đông sáng lập góp vốn là A, B, C, D, E với số vốn góp như nhau. Hỏi: mỗi cổ đông sáng lập sở hữu bao nhiêu cổ phần, biết mỗi cổ phần có mệnh giá 100.000 VNĐ:",
+    "options": [
+      "A. 500.000 cổ phần",
+      "B. 50.000 cổ phần",
+      "C. 5.000 cổ phần",
+      "D. Tất cả A, B, C đều sai"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Cách tính]<\/b> Vốn góp mỗi người = 25 tỷ ÷ 5 = 5 tỷ đồng. Số cổ phần mỗi người = 5.000.000.000 ÷ 100.000 = 50.000 cổ phần. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 29,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 29,
+    "question": "Câu 29: Cuộc họp Đại hội đồng cổ đông được tiến hành hợp lệ khi nào:",
+    "options": [
+      "A. Số cổ đông dự họp đại diện trên 50% tổng số phiếu biểu quyết",
+      "B. Số cổ đông dự họp đại diện nhỏ hơn 50% tổng số phiếu biểu quyết",
+      "C. Số cổ đông dự họp đại diện bằng 45% tổng số phiếu biểu quyết",
+      "D. Tất cả A, B, C đều sai"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 1 Điều 145 Luật Doanh nghiệp 2020]<\/b> Cuộc họp ĐHĐCĐ được tiến hành khi có số cổ đông dự họp đại diện trên 50% tổng số phiếu biểu quyết. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 30,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 30,
+    "question": "Câu 30: Chủ thể nào có thẩm quyền quyết định thay đổi chương trình Đại hội đồng cổ đông đã được gửi kèm theo thông báo mời họp:",
+    "options": [
+      "A. Hội đồng quản trị",
+      "B. Đại hội đồng cổ đông",
+      "C. Giám đốc / Tổng giám đốc",
+      "D. Ban kiểm soát"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 4 Điều 142 Luật Doanh nghiệp 2020]<\/b> Chỉ có Đại hội đồng cổ đông mới có quyền quyết định thay đổi chương trình họp đã được gửi kèm theo thông báo mời họp. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 31,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 31,
+    "question": "Câu 31: Chọn đáp án đúng:",
+    "options": [
+      "A. Cuộc họp Đại hội đồng cổ đông phải được ghi biên bản và có thể ghi âm",
+      "B. Hoặc ghi và lưu giữ dưới hình thức điện tử khác",
+      "C. Tất cả A, B đều sai",
+      "D. Tất cả A, B đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 150 Luật Doanh nghiệp 2020]<\/b> Cuộc họp ĐHĐCĐ phải được ghi biên bản và có thể ghi âm hoặc ghi và lưu giữ dưới hình thức điện tử khác. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 32,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 32,
+    "question": "Câu 32: Thông báo mời họp Đại hội đồng cổ đông phải được gửi kèm theo các tài liệu:",
+    "options": [
+      "A. Chương trình họp, các tài liệu sử dụng trong cuộc họp và dự thảo nghị quyết đối với từng vấn đề trong chương trình họp",
+      "B. Phiếu biểu quyết",
+      "C. Tất cả A, B đúng",
+      "D. Tất cả A, B sai"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 3 Điều 143 Luật Doanh nghiệp 2020]<\/b> Thông báo mời họp phải gửi kèm cả chương trình họp, tài liệu, dự thảo nghị quyết và phiếu biểu quyết. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 33,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 33,
+    "question": "Câu 33: Trường hợp Điều lệ công ty không có quy định khác thì nghị quyết Đại hội đồng cổ đông về những vấn đề nào sau đây được thông qua bằng hình thức biểu quyết?",
+    "options": [
+      "A. Sửa đổi, bổ sung nội dung của Điều lệ công ty",
+      "B. Định hướng phát triển công ty",
+      "C. Loại cổ phần và tổng số cổ phần của từng loại",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 2 Điều 147 Luật Doanh nghiệp 2020]<\/b> Cả 3 nội dung A, B, C đều phải biểu quyết tại cuộc họp ĐHĐCĐ nếu Điều lệ không quy định khác. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 34,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 34,
+    "question": "Câu 34: Nếu số cổ đông sở hữu trên 50% tổng số phiếu biểu quyết của tất cả các cổ đông có quyền biểu quyết tán thành thì nghị quyết Đại hội đồng cổ đông được thông qua bằng hình thức nào?",
+    "options": [
+      "A. Hình thức lấy ý kiến bằng văn bản",
+      "B. Hình thức lấy ý kiến trực tiếp bằng lời nói",
+      "C. Hình thức bỏ phiếu không cần văn bản",
+      "D. Hình thức lấy ý kiến họp trực tuyến không cần biên bản"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 4 Điều 148 Luật Doanh nghiệp 2020]<\/b> Nghị quyết ĐHĐCĐ dưới hình thức lấy ý kiến bằng văn bản được thông qua nếu được số cổ đông sở hữu trên 50% tổng số phiếu biểu quyết của tất cả cổ đông có quyền biểu quyết tán thành. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 35,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 35,
+    "question": "Câu 35: Phiếu lấy ý kiến đã được trả lời, biên bản kiểm phiếu, nghị quyết đã được thông qua và tài liệu có liên quan gửi kèm theo phiếu lấy ý kiến được lưu giữ tại:",
+    "options": [
+      "A. Trụ sở chính của công ty",
+      "B. Trụ sở chi nhánh của công ty",
+      "C. Văn phòng đại diện của công ty",
+      "D. Kho, xưởng sản xuất, kinh doanh của công ty"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 7 Điều 149 Luật Doanh nghiệp 2020]<\/b> Các tài liệu này phải được lưu giữ tại trụ sở chính của công ty. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 36,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 36,
+    "question": "Câu 36: Nghị quyết Đại hội đồng cổ đông phải được thông báo đến cổ đông có quyền dự họp trong thời hạn bao nhiêu ngày kể từ ngày được thông qua:",
+    "options": [
+      "A. 7 ngày",
+      "B. 15 ngày",
+      "C. 10 ngày",
+      "D. 5 ngày"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 1 Điều 152 Luật Doanh nghiệp 2020]<\/b> Thời hạn thông báo đến cổ đông có quyền dự họp là 15 ngày kể từ ngày thông qua. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 37,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 37,
+    "question": "Câu 37: Hình thức nào sau đây trong quy định đối với cổ đông có thể gửi phiếu lấy ý kiến để trả lời đến công ty:",
+    "options": [
+      "A. Gửi thư",
+      "B. Gửi fax",
+      "C. Gửi thư điện tử",
+      "D. Cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 4 Điều 149 Luật Doanh nghiệp 2020]<\/b> Cổ đông có thể gửi phiếu lấy ý kiến bằng thư, fax hoặc thư điện tử. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 38,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 38,
+    "question": "Câu 38: Chủ thể nào có thẩm quyền quyết định mua lại không quá 10% tổng số cổ phần đã bán:",
+    "options": [
+      "A. Thành viên Hội đồng quản trị",
+      "B. Chủ tịch Hội đồng quản trị",
+      "C. Hội đồng quản trị",
+      "D. Ban kiểm soát nội bộ thuộc Hội đồng quản trị"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 1 Điều 133 Luật Doanh nghiệp 2020]<\/b> Hội đồng quản trị có quyền quyết định mua lại không quá 10% tổng số cổ phần của từng loại đã bán trong thời hạn 12 tháng. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 39,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 39,
+    "question": "Câu 39: Để được tham dự cuộc họp Đại hội đồng cổ đông của công ty cổ phần, cổ đông phổ thông phải sở hữu tối thiểu:",
+    "options": [
+      "A. 1 cổ phần phổ thông",
+      "B. 100 cổ phần phổ thông",
+      "C. 1.000 cổ phần phổ thông",
+      "D. 500 cổ phần phổ thông"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Điểm a Khoản 1 Điều 115 Luật Doanh nghiệp 2020]<\/b> Sở hữu từ 01 cổ phần phổ thông trở lên là có quyền dự họp ĐHĐCĐ. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 40,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 40,
+    "question": "Câu 40: Thẩm quyền quyết định việc đầu tư tài chính có giá trị 40% tổng giá trị tài sản được ghi trong báo cáo tài chính gần nhất của công ty cổ phần thuộc:",
+    "options": [
+      "A. Ban giám đốc",
+      "B. Hội đồng quản trị",
+      "C. Đại hội đồng cổ đông",
+      "D. Ban kiểm soát"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Điểm d Khoản 2 Điều 138 Luật Doanh nghiệp 2020]<\/b> Quyết định đầu tư hoặc bán tài sản có giá trị từ 35% tổng giá trị tài sản trở lên thuộc thẩm quyền Đại hội đồng cổ đông (40% ≥ 35%). <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 41,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 41,
+    "question": "Câu 41: Tổng giám đốc / Giám đốc công ty cổ phần không có thẩm quyền nào sau đây:",
+    "options": [
+      "A. Tổ chức thực hiện kế hoạch kinh doanh và phương án đầu tư của công ty",
+      "B. Quyết định mua lại không quá 10% tổng số cổ phần đã bán của mỗi loại",
+      "C. Kiến nghị phương án trả cổ tức hoặc xử lý lỗ trong kinh doanh",
+      "D. Kiến nghị phương án cơ cấu tổ chức, quy chế quản lý nội bộ công ty"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Điều 133 & Khoản 3 Điều 162 Luật Doanh nghiệp 2020]<\/b> Thẩm quyền quyết định mua lại không quá 10% cổ phần đã bán thuộc về Hội đồng quản trị, không thuộc Giám đốc/Tổng giám đốc. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 42,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 42,
+    "question": "Câu 42: Biên bản họp Đại hội đồng cổ đông phải làm xong và thông qua khi nào?",
+    "options": [
+      "A. Trước khi bắt đầu cuộc họp",
+      "B. Trước khi kết thúc cuộc họp",
+      "C. Trước khi biên bản được tiến hành",
+      "D. Trước khi biên bản được ký kết"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 2 Điều 150 Luật Doanh nghiệp 2020]<\/b> Biên bản họp ĐHĐCĐ phải làm xong và thông qua trước khi kết thúc cuộc họp. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 43,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 43,
+    "question": "Câu 43: Đối tượng nào phải liên đới chịu trách nhiệm về tính trung thực, chính xác của nội dung biên bản Đại hội đồng cổ đông?",
+    "options": [
+      "A. Chủ tọa",
+      "B. Thư ký hoặc người khác ký tên trong biên bản họp",
+      "C. A, B đều đúng",
+      "D. A, B đều sai"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 2 Điều 150 Luật Doanh nghiệp 2020]<\/b> Chủ tọa và thư ký hoặc người khác ký tên trong biên bản họp liên đới chịu trách nhiệm. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 44,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 44,
+    "question": "Câu 44: Công ty cổ phần AB kết thúc năm tài chính vào ngày 31/12/2021. Hỏi: 1. Cuộc họp thường niên nào sau đây là trái quy định Luật Doanh nghiệp; 2. Chủ thể nào có nghĩa vụ gửi thông báo mời họp đến tất cả cổ đông chậm nhất 21 ngày:",
+    "options": [
+      "A. 01/03/2022. Cơ quan đăng ký kinh doanh cấp tỉnh",
+      "B. 03/05/2022. Người triệu tập họp Đại hội đồng cổ đông",
+      "C. 12/02/2022. Tất cả các cổ đông",
+      "D. 02/01/2022. Ban kiểm soát công ty"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 2 Điều 139 & Khoản 1 Điều 143 Luật Doanh nghiệp 2020]<\/b> ĐHĐCĐ họp thường niên trong thời hạn 04 tháng kể từ ngày kết thúc năm tài chính (hạn chót 30/04/2022) nên 03/05/2022 là trái luật; người triệu tập họp ĐHĐCĐ phải gửi thông báo mời họp chậm nhất 21 ngày trước ngày khai mạc. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 45,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 45,
+    "question": "Câu 45: Nhận định nào sau đây là đúng?",
+    "options": [
+      "A. Doanh nghiệp phải thông báo bằng văn bản cho Cơ quan đăng ký kinh doanh chậm nhất là 3 ngày làm việc trước ngày tạm ngừng kinh doanh hoặc tiếp tục kinh doanh trước thời hạn đã thông báo",
+      "B. Doanh nghiệp phải thông báo bằng văn bản cho Cơ quan đăng ký kinh doanh chậm nhất là 5 ngày làm việc trước ngày tạm ngừng kinh doanh hoặc tiếp tục kinh doanh trước thời hạn đã thông báo",
+      "C. Doanh nghiệp phải thông báo bằng văn bản cho Cơ quan đăng ký kinh doanh chậm nhất là 10 ngày làm việc trước ngày tạm ngừng kinh doanh hoặc tiếp tục kinh doanh trước thời hạn đã thông báo",
+      "D. Doanh nghiệp phải thông báo bằng văn bản cho Cơ quan đăng ký kinh doanh chậm nhất là 7 ngày làm việc trước ngày tạm ngừng kinh doanh hoặc tiếp tục kinh doanh trước thời hạn đã thông báo"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 1 Điều 206 Luật Doanh nghiệp 2020]<\/b> Doanh nghiệp phải thông báo bằng văn bản cho Cơ quan đăng ký kinh doanh chậm nhất 03 ngày làm việc trước ngày tạm ngừng hoặc tiếp tục kinh doanh trước thời hạn. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 46,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 46,
+    "question": "Câu 46: Công ty giới thiệu ít nhất bao nhiêu tổ chức thẩm định giá để cổ đông lựa chọn và lựa chọn đó là quyết định cuối cùng:",
+    "options": [
+      "A. 3 tổ chức",
+      "B. 5 tổ chức",
+      "C. 6 tổ chức",
+      "D. 4 tổ chức"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 3 Điều 132 Luật Doanh nghiệp 2020]<\/b> Công ty giới thiệu ít nhất 03 tổ chức thẩm định giá để cổ đông lựa chọn. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 47,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 47,
+    "question": "Câu 47: Điều kiện trở thành thành viên Hội đồng quản trị của công ty cổ phần?",
+    "options": [
+      "A. Có năng lực hành vi dân sự đầy đủ (không thuộc đối tượng bị cấm tại Khoản 2 Điều 17)",
+      "B. Có trình độ chuyên môn, kinh nghiệm trong quản lý",
+      "C. Cổ đông hoặc không phải là cổ đông của công ty",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 155 Luật Doanh nghiệp 2020]<\/b> Thành viên HĐQT phải đáp ứng đầy đủ các tiêu chuẩn A, B và C. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 48,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 48,
+    "question": "Câu 48: Công ty cổ phần có thể chuyển đổi thành công ty trách nhiệm hữu hạn một thành viên theo phương thức nào sau đây?",
+    "options": [
+      "A. Một cổ đông nhận chuyển nhượng toàn bộ cổ phần tương ứng của tất cả các cổ đông còn lại",
+      "B. Một tổ chức hoặc cá nhân không phải là cổ đông nhận chuyển nhượng toàn bộ số cổ phần của tất cả cổ đông của công ty",
+      "C. Công ty chỉ còn lại một cổ đông",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 203 Luật Doanh nghiệp 2020]<\/b> Cả 3 phương thức A, B, C đều hợp lệ để chuyển đổi công ty cổ phần thành công ty TNHH 1 thành viên. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 49,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 49,
+    "question": "Câu 49: Sau khi thanh toán hết số cổ phần được mua lại, nếu tổng giá trị tài sản được ghi trong sổ kế toán của công ty giảm hơn 10% thì công ty phải thông báo cho tất cả chủ nợ biết trong thời hạn bao nhiêu ngày kể từ ngày thanh toán hết số cổ phần được mua lại?",
+    "options": [
+      "A. 5 ngày",
+      "B. 10 ngày",
+      "C. 15 ngày",
+      "D. 20 ngày"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 4 Điều 134 Luật Doanh nghiệp 2020]<\/b> Thời hạn thông báo cho tất cả chủ nợ biết là 15 ngày kể từ ngày thanh toán hết số cổ phần được mua lại. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 50,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 50,
+    "question": "Câu 50: Công ty phải đăng ký chuyển đổi công ty với Cơ quan đăng ký kinh doanh trong thời hạn bao nhiêu ngày kể từ ngày hoàn thành việc chuyển đổi?",
+    "options": [
+      "A. 10 ngày",
+      "B. 7 ngày",
+      "C. 5 ngày",
+      "D. 3 ngày"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 2 Điều 203 Luật Doanh nghiệp 2020]<\/b> Thời hạn đăng ký chuyển đổi với Cơ quan đăng ký kinh doanh là 10 ngày kể từ ngày hoàn thành việc chuyển đổi. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 51,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 51,
+    "question": "Câu 51: Theo quy định của Luật Doanh nghiệp hiện hành về công ty trách nhiệm hữu hạn 2 thành viên trở lên, phát biểu nào sau đây là SAI?",
+    "options": [
+      "A. Vốn điều lệ của công ty TNHH 2 thành viên trở lên khi đăng ký doanh nghiệp là tổng giá trị phần vốn góp của các thành viên cam kết góp vào công ty",
+      "B. Tại thời điểm góp đủ phần vốn góp, công ty phải cấp giấy chứng nhận phần vốn góp cho thành viên tương ứng với giá trị phần vốn đã góp",
+      "C. Thành viên công ty TNHH 2 thành viên trở lên có quyền tặng cho một phần hoặc toàn bộ phần vốn góp của mình tại công ty cho người khác",
+      "D. Người được thành viên công ty TNHH 2 thành viên trở lên tặng cho một phần hoặc toàn bộ phần vốn góp thì đương nhiên là thành viên của công ty"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 6 Điều 53 Luật Doanh nghiệp 2020]<\/b> Người được tặng cho chỉ đương nhiên là thành viên nếu thuộc đối tượng thừa kế theo pháp luật; trường hợp khác chỉ trở thành thành viên khi được HĐTV chấp thuận. Do đó D là SAI. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 52,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 52,
+    "question": "Câu 52: Theo Luật Doanh nghiệp hiện hành, quyền phát hành chứng khoán của doanh nghiệp nào sau đây là đúng?",
+    "options": [
+      "A. Công ty TNHH một thành viên được quyền phát hành cổ phiếu",
+      "B. Công ty hợp danh được quyền phát hành trái phiếu",
+      "C. Công ty TNHH 2 thành viên trở lên được quyền phát hành trái phiếu",
+      "D. Công ty TNHH 2 thành viên trở lên được quyền phát hành chứng khoán các loại trừ trái phiếu"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 3 & Khoản 4 Điều 46 Luật Doanh nghiệp 2020]<\/b> Công ty TNHH 2 thành viên trở lên được phát hành trái phiếu, không được phát hành cổ phần (trừ để chuyển đổi thành CTCP). <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 53,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 53,
+    "question": "Câu 53: Theo quy định của Luật Doanh nghiệp hiện hành, việc góp vốn vào công ty TNHH 2 thành viên trở lên phải hoàn thành trong thời hạn nào?",
+    "options": [
+      "A. Ngay sau khi công ty được cấp Giấy chứng nhận đăng ký doanh nghiệp",
+      "B. Trong thời hạn 90 ngày kể từ ngày được cấp Giấy chứng nhận đăng ký doanh nghiệp",
+      "C. Theo sự thỏa thuận của thành viên",
+      "D. Trong thời hạn 60 ngày kể từ ngày được cấp Giấy chứng nhận đăng ký doanh nghiệp"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 2 Điều 47 Luật Doanh nghiệp 2020]<\/b> Thành viên phải góp vốn đủ và đúng loại tài sản đã cam kết trong thời hạn 90 ngày kể từ ngày được cấp GCNĐKDN. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 54,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 54,
+    "question": "Câu 54: Theo quy định của Luật Doanh nghiệp hiện hành, thời hạn để hoàn thành nghĩa vụ cam kết góp vốn vào công ty TNHH 2 thành viên trở lên là bao nhiêu?",
+    "options": [
+      "A. 60 ngày kể từ ngày cấp Giấy chứng nhận đăng ký doanh nghiệp",
+      "B. 90 ngày kể từ ngày được cấp Giấy chứng nhận đăng ký doanh nghiệp (tính cả thời gian vận chuyển)",
+      "C. Theo sự thỏa thuận của các thành viên",
+      "D. 90 ngày kể từ ngày được cấp Giấy chứng nhận đăng ký doanh nghiệp, không kể thời gian vận chuyển, nhập khẩu tài sản góp vốn, thực hiện thủ tục hành chính để chuyển quyền sở hữu tài sản"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 2 Điều 47 Luật Doanh nghiệp 2020]<\/b> Thời hạn 90 ngày không kể thời gian vận chuyển, nhập khẩu tài sản góp vốn, thực hiện thủ tục hành chính để chuyển quyền sở hữu tài sản. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 55,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 55,
+    "question": "Câu 55: Trường hợp có thành viên chưa góp vốn hoặc chưa góp đủ vốn đã cam kết, công ty TNHH 2 thành viên trở lên phải đăng ký thay đổi vốn điều lệ, tỷ lệ phần vốn góp của các thành viên bằng số vốn đã góp trong thời hạn bao nhiêu ngày?",
+    "options": [
+      "A. 10 ngày kể từ ngày cuối cùng phải góp đủ phần vốn góp theo quy định",
+      "B. 30 ngày kể từ ngày cuối cùng phải góp đủ phần vốn góp theo quy định",
+      "C. 60 ngày kể từ ngày cuối cùng phải góp đủ phần vốn góp theo quy định",
+      "D. 90 ngày kể từ ngày cuối cùng phải góp đủ phần vốn góp theo quy định"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 4 Điều 47 Luật Doanh nghiệp 2020]<\/b> Công ty phải đăng ký thay đổi vốn điều lệ trong thời hạn 30 ngày kể từ ngày cuối cùng phải góp đủ phần vốn góp. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 56,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 56,
+    "question": "Câu 56: Theo quy định của Luật Doanh nghiệp hiện hành, thành viên công ty TNHH 2 thành viên trở lên có quyền:",
+    "options": [
+      "A. Tự do chuyển nhượng phần vốn góp của mình tại công ty cho bất kỳ ai",
+      "B. Tự do chuyển nhượng phần vốn góp của mình cho người khác",
+      "C. Chỉ được chuyển nhượng phần vốn góp của mình tại công ty nếu được sự đồng ý của các thành viên còn lại",
+      "D. Phải chào bán phần vốn góp đó cho những thành viên còn lại theo tỷ lệ tương ứng với phần vốn góp của họ trong công ty với cùng điều kiện chào bán"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Điểm a Khoản 1 Điều 52 Luật Doanh nghiệp 2020]<\/b> Thành viên muốn chuyển nhượng phần vốn góp phải chào bán cho các thành viên còn lại theo tỷ lệ tương ứng với phần vốn góp của họ trong công ty với cùng điều kiện chào bán. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 57,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 57,
+    "question": "Câu 57: Theo quy định của Luật Doanh nghiệp hiện hành, cơ cấu tổ chức quản lý công ty TNHH 2 thành viên trở lên nói chung phải có?",
+    "options": [
+      "A. Hội đồng thành viên, Chủ tịch Hội đồng thành viên, Giám đốc và Ban kiểm soát khi công ty có từ 11 thành viên trở lên",
+      "B. Hội đồng thành viên, Chủ tịch Hội đồng thành viên, Giám đốc hoặc Tổng giám đốc",
+      "C. Hội đồng thành viên, Chủ tịch Hội đồng thành viên, Giám đốc và Ban kiểm soát trong mọi trường hợp",
+      "D. Hội đồng thành viên, Giám đốc hoặc Tổng giám đốc và Ban kiểm soát"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 1 Điều 54 Luật Doanh nghiệp 2020]<\/b> Công ty TNHH 2 thành viên trở lên có Hội đồng thành viên, Chủ tịch Hội đồng thành viên, Giám đốc hoặc Tổng giám đốc. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 58,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 58,
+    "question": "Câu 58: Trong thời hạn 90 ngày kể từ ngày được cấp Giấy chứng nhận đăng ký doanh nghiệp, thành viên công ty TNHH 2 thành viên trở lên có phiếu biểu quyết là?",
+    "options": [
+      "A. Tương ứng với tỷ lệ phần vốn góp đã cam kết",
+      "B. Tương ứng với phần vốn góp đã góp",
+      "C. Theo sự thỏa thuận của các sáng lập viên",
+      "D. Ngang nhau"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 2 Điều 47 Luật Doanh nghiệp 2020]<\/b> Trong thời hạn 90 ngày góp vốn, thành viên có các quyền và nghĩa vụ tương ứng với tỷ lệ phần vốn góp đã cam kết. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 59,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 59,
+    "question": "Câu 59: Sau thời hạn 90 ngày kể từ ngày được cấp Giấy chứng nhận đăng ký doanh nghiệp, thành viên công ty TNHH 2 thành viên trở lên có phiếu biểu quyết?",
+    "options": [
+      "A. Tương ứng với phần vốn góp đã cam kết",
+      "B. Tương ứng với phần vốn góp đã góp",
+      "C. Theo sự thỏa thuận của các sáng lập viên",
+      "D. Theo quy định tại Điều lệ công ty"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 3 Điều 47 Luật Doanh nghiệp 2020]<\/b> Sau thời hạn 90 ngày, thành viên chưa góp đủ vốn chỉ có các quyền tương ứng với phần vốn góp đã góp. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 60,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 60,
+    "question": "Câu 60: Theo quy định của Luật Doanh nghiệp hiện hành, công ty TNHH 2 thành viên trở lên có thể tăng vốn điều lệ bằng cách nào?",
+    "options": [
+      "A. Phát hành chứng khoán các loại",
+      "B. Tăng vốn góp của thành viên, tiếp nhận vốn góp của thành viên mới",
+      "C. Phát hành trái phiếu",
+      "D. Tăng vốn của thành viên, phát hành cổ phiếu"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 1 Điều 68 Luật Doanh nghiệp 2020]<\/b> Công ty tăng vốn điều lệ bằng cách tăng vốn góp của thành viên hoặc tiếp nhận thêm vốn góp của thành viên mới. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 61,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 61,
+    "question": "Câu 61: Theo quy định của Luật Doanh nghiệp hiện hành, chủ thể nào sau đây không được là thành viên công ty TNHH 2 thành viên trở lên?",
+    "options": [
+      "A. Người lao động trong công ty",
+      "B. Người nước ngoài",
+      "C. Cán bộ, công chức, viên chức",
+      "D. Người được hưởng thừa kế phần vốn góp của thành viên công ty"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 3 Điều 17 Luật Doanh nghiệp 2020]<\/b> Cán bộ, công chức, viên chức bị cấm góp vốn, mua phần vốn góp vào công ty TNHH. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 62,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 62,
+    "question": "Câu 62: Theo quy định của Luật Doanh nghiệp hiện hành về công ty TNHH 2 thành viên trở lên, phát biểu nào sau đây là SAI?",
+    "options": [
+      "A. Hợp đồng, giao dịch giữa công ty với vợ, chồng, cha, mẹ, con của Giám đốc / Tổng giám đốc công ty phải được Hội đồng thành viên chấp thuận",
+      "B. Hợp đồng, giao dịch giữa công ty với người đại diện theo ủy quyền của thành viên công ty phải được Hội đồng thành viên chấp thuận",
+      "C. Hợp đồng, giao dịch giữa công ty với anh ruột, chị ruột, em ruột, anh rể, em rể, chị dâu, em dâu của người đại diện theo pháp luật của công ty phải được Hội đồng thành viên chấp thuận",
+      "D. Hợp đồng, giao dịch giữa công ty với anh ruột của vợ, anh ruột của chồng, chị ruột của vợ, chị ruột của chồng, em ruột của vợ, em ruột của chồng phải được Hội đồng thành viên chấp thuận"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Điều 67 & Khoản 23 Điều 4 Luật Doanh nghiệp 2020]<\/b> Anh/chị/em ruột của vợ hoặc chồng không thuộc diện người có liên quan tại Khoản 23 Điều 4 nên phát biểu D là SAI. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 63,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 63,
+    "question": "Câu 63: Theo quy định của Luật Doanh nghiệp hiện hành, công ty TNHH 2 thành viên trở lên phải thành lập Ban kiểm soát khi?",
+    "options": [
+      "A. Công ty có 9 thành viên",
+      "B. Công ty có 10 thành viên",
+      "C. Công ty TNHH 2 thành viên trở lên là doanh nghiệp do Nhà nước nắm giữ 100% vốn điều lệ (theo Điểm a Khoản 1 Điều 88) hoặc công ty con của DNNN",
+      "D. Công ty TNHH 2 thành viên trở lên là doanh nghiệp do Nhà nước nắm giữ trên 10% vốn điều lệ"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 2 Điều 54 Luật Doanh nghiệp 2020]<\/b> Công ty TNHH 2 thành viên trở lên là doanh nghiệp nhà nước theo Điểm a Khoản 1 Điều 88 và công ty con của DNNN phải thành lập Ban kiểm soát. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 64,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 64,
+    "question": "Câu 64: Thành viên công ty TNHH 2 thành viên trở lên có quyền yêu cầu công ty mua lại phần vốn góp khi bỏ phiếu không tán thành đối với quyết định của Hội đồng thành viên về vấn đề nào sau đây?",
+    "options": [
+      "A. Tổ chức lại công ty",
+      "B. Vay vốn ngân hàng để hoạt động",
+      "C. Thay đổi địa chỉ trụ sở công ty",
+      "D. Đầu tư hoặc bán những tài sản có giá trị lớn hơn 50% giá trị tài sản của công ty"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Điểm a Khoản 1 Điều 51 Luật Doanh nghiệp 2020]<\/b> Thành viên có quyền yêu cầu mua lại vốn góp khi không tán thành quyết định về sửa đổi Điều lệ (quyền/nghĩa vụ thành viên, HĐTV) hoặc tổ chức lại công ty. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 65,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 65,
+    "question": "Câu 65: Thành viên công ty TNHH 2 thành viên trở lên tặng cho vốn góp của mình tại công ty cho con nuôi thì người con nuôi đó sẽ?",
+    "options": [
+      "A. Đương nhiên là thành viên công ty",
+      "B. Không đương nhiên là thành viên công ty",
+      "C. Chỉ trở thành thành viên công ty khi được ít nhất 50% vốn góp của thành viên trong công ty đồng ý",
+      "D. Chỉ trở thành thành viên công ty được ít nhất 65% vốn góp của thành viên trong công ty đồng ý"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Điểm a Khoản 6 Điều 53 Luật Doanh nghiệp 2020]<\/b> Người được tặng cho thuộc đối tượng thừa kế theo pháp luật (con nuôi thuộc hàng thừa kế thứ nhất) thì đương nhiên là thành viên công ty. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 66,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 66,
+    "question": "Câu 66: Cuộc họp Hội đồng thành viên được tiến hành khi có số thành viên dự họp sở hữu?",
+    "options": [
+      "A. Từ 65% vốn điều lệ trở lên",
+      "B. Trên 65% vốn điều lệ",
+      "C. Ít nhất 75% vốn điều lệ",
+      "D. Từ 75% vốn điều lệ trở lên"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 1 Điều 58 Luật Doanh nghiệp 2020]<\/b> Cuộc họp HĐTV được tiến hành khi có số thành viên dự họp sở hữu từ 65% vốn điều lệ trở lên. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 67,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 67,
+    "question": "Câu 67: Theo quy định của Luật Doanh nghiệp hiện hành, thành viên công ty TNHH 2 thành viên trở lên được quyền chuyển nhượng phần vốn góp của mình cho người không phải là thành viên công ty trong trường hợp nào sau đây?",
+    "options": [
+      "A. Thành viên gặp trường hợp bất khả kháng",
+      "B. Sau thời hạn 15 ngày kể từ ngày chào bán mà thành viên trong công ty không mua hoặc mua không hết",
+      "C. Sau thời hạn 30 ngày kể từ ngày chào bán mà thành viên trong công ty không mua hoặc mua không hết",
+      "D. Sau khi đã chuyển nhượng hơn một nửa phần vốn góp của mình cho các thành viên trong công ty"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Điểm b Khoản 1 Điều 52 Luật Doanh nghiệp 2020]<\/b> Được chuyển nhượng cho người ngoài công ty nếu các thành viên còn lại không mua hoặc không mua hết trong thời hạn 30 ngày kể từ ngày chào bán. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 68,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 68,
+    "question": "Câu 68: Theo quy định của Luật Doanh nghiệp hiện hành, để làm Giám đốc / Tổng giám đốc công ty TNHH 2 thành viên trở lên phải bảo đảm tiêu chuẩn và điều kiện nào sau đây?",
+    "options": [
+      "A. Là thành viên của công ty, có trình độ chuyên môn, kinh nghiệm trong quản trị kinh doanh của công ty",
+      "B. Có trình độ chuyên môn, kinh nghiệm trong quản trị kinh doanh của công ty và không thuộc các trường hợp bị cấm thành lập, quản lý công ty",
+      "C. Có trình độ chuyên môn, kinh nghiệm trong quản trị kinh doanh của công ty, đã từng là Chủ tịch Hội đồng thành viên",
+      "D. Có năng lực hành vi dân sự, có trình độ chuyên môn sở hữu ít nhất 5% vốn điều lệ của công ty"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Điều 64 Luật Doanh nghiệp 2020]<\/b> Giám đốc/Tổng giám đốc không thuộc đối tượng bị cấm tại Khoản 2 Điều 17 và có trình độ chuyên môn, kinh nghiệm trong quản trị kinh doanh của công ty. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 69,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 69,
+    "question": "Câu 69: Theo quy định của Luật Doanh nghiệp hiện hành, trường hợp phần vốn góp của thành viên công ty TNHH 2 thành viên trở lên là cá nhân chết mà không có người thừa kế thì phần vốn góp đó được giải quyết như sau:",
+    "options": [
+      "A. Chia cho người quản lý tài sản của thành viên đó",
+      "B. Chia cho các thành viên khác theo tỷ lệ phần vốn góp",
+      "C. Thực hiện theo quy định của pháp luật về dân sự",
+      "D. Thực hiện theo quy định của pháp luật về doanh nghiệp"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 3 Điều 53 Luật Doanh nghiệp 2020]<\/b> Phần vốn góp không có người thừa kế được giải quyết theo quy định của pháp luật về dân sự. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 70,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 70,
+    "question": "Câu 70: Theo quy định của Luật Doanh nghiệp hiện hành, nếu Điều lệ công ty không có quy định thì chủ thể nào sau đây là người đại diện theo pháp luật của công ty TNHH 2 thành viên trở lên?",
+    "options": [
+      "A. Chủ tịch Hội đồng thành viên",
+      "B. Giám đốc / Tổng giám đốc",
+      "C. Chủ tịch Hội đồng thành viên và Giám đốc / Tổng giám đốc",
+      "D. Thành viên sở hữu trên 75% vốn điều lệ"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 3 Điều 54 Luật Doanh nghiệp 2020]<\/b> Trường hợp Điều lệ công ty không quy định thì Chủ tịch Hội đồng thành viên là người đại diện theo pháp luật của công ty. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 71,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 71,
+    "question": "Câu 71: Theo quy định của Luật Doanh nghiệp hiện hành, điều kiện để chia lợi nhuận trong công ty TNHH 2 thành viên trở lên là?",
+    "options": [
+      "A. Khi kinh doanh có lãi và đã hoàn thành nghĩa vụ thuế với Nhà nước",
+      "B. Khi thanh toán đủ các khoản nợ và nghĩa vụ tài sản đến hạn trả",
+      "C. Khi kinh doanh có lãi, đã hoàn thành nghĩa vụ thuế và các nghĩa vụ tài chính khác theo quy định của pháp luật, bảo đảm thanh toán đủ các khoản nợ và nghĩa vụ tài sản khác đến hạn trả",
+      "D. Khi đã hoàn thành nghĩa vụ thuế và thanh toán đủ các khoản nợ và nghĩa vụ tài sản khác đến hạn trả"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Điều 69 Luật Doanh nghiệp 2020]<\/b> Chỉ được chia lợi nhuận sau khi hoàn thành nghĩa vụ thuế, nghĩa vụ tài chính khác và bảo đảm thanh toán đủ các khoản nợ đến hạn trả sau khi chia. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 72,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 72,
+    "question": "Câu 72: Quyền đương nhiên triệu tập họp Hội đồng thành viên trong công ty TNHH 2 thành viên thuộc về?",
+    "options": [
+      "A. Giám đốc",
+      "B. Chủ tịch Hội đồng thành viên",
+      "C. Thành viên, nhóm thành viên sở hữu từ 10% số vốn điều lệ trở lên",
+      "D. Thành viên góp nhiều vốn nhất"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 1 Điều 57 Luật Doanh nghiệp 2020]<\/b> Hội đồng thành viên được triệu tập họp theo yêu cầu của Chủ tịch Hội đồng thành viên. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 73,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 73,
+    "question": "Câu 73: Thẩm quyền thông qua việc bán tài sản có giá trị từ 50% tổng giá trị tài sản trở lên được ghi trong báo cáo tài chính gần nhất của công ty TNHH 2 thành viên trở lên thuộc:",
+    "options": [
+      "A. Giám đốc / Tổng giám đốc",
+      "B. Chủ tịch Hội đồng thành viên",
+      "C. Hội đồng thành viên",
+      "D. Cả A, B, C đều đúng"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Điểm d Khoản 2 Điều 55 Luật Doanh nghiệp 2020]<\/b> Quyết định đầu tư hoặc bán tài sản có giá trị từ 50% tổng giá trị tài sản trở lên thuộc thẩm quyền của Hội đồng thành viên. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 74,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 74,
+    "question": "Câu 74: Lợi nhuận trong công ty TNHH 2 thành viên trở lên được chia theo nguyên tắc nào sau đây?",
+    "options": [
+      "A. Tương ứng với phần vốn góp của thành viên",
+      "B. Theo tỷ lệ thỏa thuận tại Điều lệ công ty",
+      "C. Được chia theo quyết định của Chủ tịch Hội đồng thành viên căn cứ vào kết quả kinh doanh hàng năm",
+      "D. Tất cả đều sai"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Điểm c Khoản 1 Điều 49 Luật Doanh nghiệp 2020]<\/b> Thành viên được chia lợi nhuận tương ứng với phần vốn góp sau khi công ty hoàn thành nghĩa vụ thuế và tài chính. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 75,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 75,
+    "question": "Câu 75: Quyết định của Hội đồng thành viên công ty TNHH 2 thành viên trở lên được thông qua bằng hình thức nào?",
+    "options": [
+      "A. Biểu quyết tại cuộc họp",
+      "B. Lấy ý kiến bằng văn bản",
+      "C. Hình thức khác do Điều lệ công ty quy định",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 59 Luật Doanh nghiệp 2020]<\/b> Bao gồm cả 3 hình thức: biểu quyết tại cuộc họp, lấy ý kiến bằng văn bản, và hình thức khác do Điều lệ công ty quy định. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 76,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 76,
+    "question": "Câu 76: Quyết định của Hội đồng thành viên công ty TNHH 2 thành viên trở lên được thông qua bằng bao nhiêu hình thức?",
+    "options": [
+      "A. 2 hình thức",
+      "B. 3 hình thức",
+      "C. 4 hình thức",
+      "D. Hơn 2 hình thức"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 1 Điều 59 Luật Doanh nghiệp 2020]<\/b> Có 03 hình thức thông qua nghị quyết, quyết định của Hội đồng thành viên. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 77,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 77,
+    "question": "Câu 77: Theo quy định của Luật Doanh nghiệp hiện hành, tư cách thành viên công ty TNHH 2 thành viên trở lên được xác lập khi?",
+    "options": [
+      "A. Góp vốn vào công ty",
+      "B. Nhận chuyển nhượng phần vốn góp của thành viên công ty",
+      "C. Nhận thừa kế phần vốn góp từ thành viên công ty",
+      "D. Cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Các điều 47, 52, 53 Luật Doanh nghiệp 2020]<\/b> Tư cách thành viên xác lập khi góp vốn, nhận chuyển nhượng, nhận thừa kế hoặc nhận tặng cho/trả nợ hợp pháp. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 78,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 78,
+    "question": "Câu 78: Theo quy định của Luật Doanh nghiệp hiện hành, nhiệm kỳ của Chủ tịch Hội đồng thành viên trong công ty TNHH 2 thành viên trở lên?",
+    "options": [
+      "A. Do Điều lệ công ty quy định",
+      "B. Do Điều lệ công ty quy định nhưng không quá 5 năm và có thể được bầu lại nhưng không quá 2 nhiệm kỳ",
+      "C. Không quá 5 năm",
+      "D. Do Điều lệ công ty quy định nhưng không quá 5 năm, và có thể được bầu lại với số nhiệm kỳ không hạn chế"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 3 Điều 56 Luật Doanh nghiệp 2020]<\/b> Nhiệm kỳ Chủ tịch HĐTV do Điều lệ quy định nhưng không quá 05 năm và có thể được bầu lại với số nhiệm kỳ không hạn chế. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 79,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 79,
+    "question": "Câu 79: Theo quy định của Luật Doanh nghiệp hiện hành, nhiệm kỳ của Kiểm soát viên trong công ty TNHH 2 thành viên trở lên?",
+    "options": [
+      "A. Không quá 4 năm",
+      "B. Không quá 5 năm và có thể được bổ nhiệm lại với số nhiệm kỳ không hạn chế",
+      "C. Không quá 5 năm và có thể được bầu lại với số nhiệm kỳ không hạn chế",
+      "D. Do Điều lệ công ty quy định"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 2 Điều 65 Luật Doanh nghiệp 2020]<\/b> Nhiệm kỳ Kiểm soát viên không quá 05 năm và có thể được bổ nhiệm lại với số nhiệm kỳ không hạn chế. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 80,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 80,
+    "question": "Câu 80: Theo quy định của Luật Doanh nghiệp hiện hành, thông báo mời họp cuộc họp lần 2 của Hội đồng thành viên công ty TNHH 2 thành viên trở lên được tiến hành trong thời hạn bao nhiêu ngày kể từ ngày cuộc họp lần một không đủ điều kiện tiến hành và được tiến hành khi có số thành viên dự họp đại diện cho từ bao nhiêu % vốn điều lệ?",
+    "options": [
+      "A. 15 ngày và 65%",
+      "B. 15 ngày và 50%",
+      "C. 10 ngày và 51%",
+      "D. 10 ngày và 65%"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Điểm a Khoản 2 Điều 58 Luật Doanh nghiệp 2020]<\/b> Thông báo mời họp lần 2 gửi trong thời hạn 15 ngày kể từ ngày dự định họp lần 1 và tiến hành khi có số thành viên dự họp sở hữu từ 50% vốn điều lệ trở lên. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 81,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 81,
+    "question": "Câu 81: Theo quy định của Luật Doanh nghiệp hiện hành, trường hợp thành viên công ty TNHH 2 thành viên trở lên là cá nhân bị tạm giam, đang chấp hành hình phạt tù, đang chấp hành biện pháp xử lý hành chính tại cơ sở cai nghiện bắt buộc, cơ sở giáo dục bắt buộc thì sẽ?",
+    "options": [
+      "A. Chấm dứt tư cách thành viên",
+      "B. Vẫn là thành viên công ty nhưng phải ủy quyền cho người khác thực hiện một số hoặc tất cả quyền và nghĩa vụ của mình tại công ty",
+      "C. Vẫn là thành viên công ty nếu được Hội đồng thành viên chấp thuận",
+      "D. Cả A và C đều đúng"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 5 Điều 53 Luật Doanh nghiệp 2020]<\/b> Thành viên đó ủy quyền cho người khác thực hiện một số hoặc tất cả quyền và nghĩa vụ của mình tại công ty. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 82,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 82,
+    "question": "Câu 82: Theo quy định của Luật Doanh nghiệp hiện hành, người đại diện theo pháp luật của công ty TNHH 2 thành viên trở lên là?",
+    "options": [
+      "A. Chủ tịch Hội đồng thành viên",
+      "B. Giám đốc công ty",
+      "C. Người được quy định tại Điều lệ công ty",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 3 Điều 54 Luật Doanh nghiệp 2020]<\/b> Công ty phải có ít nhất một người đại diện theo pháp luật giữ chức danh Chủ tịch HĐTV hoặc Giám đốc/Tổng giám đốc theo quy định tại Điều lệ công ty. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 83,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 83,
+    "question": "Câu 83: Công ty trách nhiệm hữu hạn 2 thành viên trở lên chịu trách nhiệm về các khoản nợ và nghĩa vụ khác của công ty bằng?",
+    "options": [
+      "A. Toàn bộ tài sản của công ty",
+      "B. Toàn bộ tài sản của các thành viên",
+      "C. Toàn bộ tài sản của người quản lý công ty",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 1 & 2 Điều 46 Luật Doanh nghiệp 2020]<\/b> Công ty chịu trách nhiệm bằng toàn bộ tài sản của công ty; thành viên chịu trách nhiệm trong phạm vi số vốn đã góp. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 84,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 84,
+    "question": "Câu 84: Nhận định nào sau đây về thành viên công ty TNHH 2 thành viên trở lên là đúng?",
+    "options": [
+      "A. Có số phiếu biểu quyết tương ứng với phần vốn góp",
+      "B. Được chia giá trị tài sản còn lại của công ty tương ứng với phần vốn góp khi công ty giải thể hoặc phá sản (trước khi trả nợ)",
+      "C. Được quyền nhân danh công ty ký kết các hợp đồng",
+      "D. Được kiểm tra sổ kế toán, báo cáo tài chính của công ty bất cứ khi nào thấy cần thiết"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Điểm b Khoản 1 Điều 49 Luật Doanh nghiệp 2020]<\/b> Thành viên có số phiếu biểu quyết tương ứng với phần vốn góp (B thiếu điều kiện sau khi thanh toán hết nợ; D chỉ áp dụng cho thành viên/nhóm thành viên sở hữu từ 10% vốn điều lệ trở lên). <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 85,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 85,
+    "question": "Câu 85: Hội đồng thành viên công ty TNHH 2 thành viên trở lên có quyền thông qua hợp đồng bán tài sản có giá trị từ …. % tổng giá trị tài sản trở lên được ghi trong báo cáo tài chính gần nhất của công ty?",
+    "options": [
+      "A. 20%",
+      "B. 30%",
+      "C. 40%",
+      "D. 50%"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Điểm d Khoản 2 Điều 55 Luật Doanh nghiệp 2020]<\/b> Tỷ lệ theo luật định là từ 50% tổng giá trị tài sản trở lên (trừ khi Điều lệ quy định tỷ lệ nhỏ hơn). <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 86,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 86,
+    "question": "Câu 86: Thành viên công ty TNHH 2 thành viên bỏ phiếu không tán thành quyết định của Hội đồng thành viên về vấn đề sửa đổi, bổ sung Điều lệ công ty liên quan đến quyền và nghĩa vụ của thành viên có quyền?",
+    "options": [
+      "A. Chuyển nhượng phần vốn góp của mình cho người khác không phải là thành viên công ty",
+      "B. Yêu cầu công ty mua lại phần vốn góp",
+      "C. Rút vốn trực tiếp ra khỏi công ty",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Điểm a Khoản 1 Điều 51 Luật Doanh nghiệp 2020]<\/b> Thành viên có quyền yêu cầu công ty mua lại phần vốn góp của mình. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 87,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 87,
+    "question": "Câu 87: Thành viên công ty TNHH 2 thành viên trở lên sẽ bị chấm dứt tư cách thành viên trong trường hợp nào sau đây?",
+    "options": [
+      "A. Thành viên công ty là tổ chức bị giải thể hay phá sản",
+      "B. Thành viên chuyển nhượng hết vốn góp của mình cho người khác",
+      "C. Những trường hợp mà Điều lệ công ty có quy định nhưng không trái pháp luật",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Các điều 51, 52, 53 Luật Doanh nghiệp 2020]<\/b> Cả 3 trường hợp A, B, C đều làm chấm dứt tư cách thành viên. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 88,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 88,
+    "question": "Câu 88: Theo quy định của Luật Doanh nghiệp hiện hành về công ty TNHH 2 thành viên trở lên, phát biểu nào sau đây là đúng?",
+    "options": [
+      "A. Chủ tịch Hội đồng thành viên không thể kiêm Giám đốc hoặc Tổng giám đốc",
+      "B. Chủ tịch Hội đồng thành viên có thể kiêm Giám đốc hoặc Tổng giám đốc",
+      "C. Nhiệm kỳ của Chủ tịch Hội đồng thành viên cố định là 5 năm",
+      "D. Cả A và C đều đúng"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 1 Điều 56 Luật Doanh nghiệp 2020]<\/b> Chủ tịch Hội đồng thành viên có thể kiêm Giám đốc hoặc Tổng giám đốc (trừ trường hợp công ty là DNNN theo điểm b khoản 1 Điều 88). <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 89,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 89,
+    "question": "Câu 89: Thành viên công ty TNHH 2 thành viên trở lên có quyền chuyển nhượng một phần hoặc toàn bộ số vốn của mình cho:",
+    "options": [
+      "A. Người không phải là thành viên của công ty (theo quy định pháp luật)",
+      "B. Thành viên còn lại theo tỷ lệ tương ứng với phần vốn góp của họ trong công ty",
+      "C. Người không phải là thành viên của công ty nếu thành viên còn lại không mua hết hoặc không mua",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 52 Luật Doanh nghiệp 2020]<\/b> Đầy đủ các phương thức chuyển nhượng vốn góp hợp pháp nêu tại A, B, C. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 90,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 90,
+    "question": "Câu 90: Trong công ty TNHH 2 thành viên trở lên, quyết định thành lập công ty con, lập chi nhánh, văn phòng đại diện do chủ thể nào sau đây quyết định?",
+    "options": [
+      "A. Hội đồng thành viên",
+      "B. Giám đốc / Tổng giám đốc",
+      "C. Các sáng lập viên",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Điểm g Khoản 2 Điều 55 Luật Doanh nghiệp 2020]<\/b> Hội đồng thành viên quyết định thành lập công ty con, chi nhánh, văn phòng đại diện. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 91,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 91,
+    "question": "Câu 91: Theo quy định của Luật Doanh nghiệp hiện hành về công ty TNHH một thành viên, phát biểu nào sau đây là SAI?",
+    "options": [
+      "A. Mỗi thành viên Hội đồng thành viên có một phiếu biểu quyết có giá trị như nhau nếu Điều lệ công ty không có quy định khác",
+      "B. Cuộc họp của Hội đồng thành viên công ty TNHH một thành viên được tiến hành khi có ít nhất 2/3 tổng số thành viên dự họp",
+      "C. Chủ sở hữu công ty không được rút lợi nhuận khi công ty không thanh toán đủ các khoản nợ và nghĩa vụ tài sản khác đến hạn",
+      "D. Chủ sở hữu công ty là cá nhân có thể trực tiếp rút một phần vốn điều lệ bằng tiền mặt bất cứ lúc nào mà không cần giảm vốn điều lệ"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 5 Điều 77 Luật Doanh nghiệp 2020]<\/b> File gốc bị khuyết phương án D. Chủ sở hữu công ty chỉ được rút vốn bằng cách chuyển nhượng vốn cho tổ chức/cá nhân khác; rút trực tiếp dưới hình thức khác là trái pháp luật. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 92,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 92,
+    "question": "Câu 92: Theo quy định của Luật Doanh nghiệp hiện hành, cơ cấu tổ chức quản lý công ty TNHH một thành viên do tổ chức làm chủ sở hữu phải có?",
+    "options": [
+      "A. Chủ tịch công ty, Giám đốc hoặc Tổng giám đốc hoặc Hội đồng thành viên, Giám đốc hoặc Tổng giám đốc",
+      "B. Chủ tịch công ty, Giám đốc hoặc Tổng giám đốc hoặc Hội đồng thành viên, Chủ tịch Hội đồng thành viên, Giám đốc hoặc Tổng giám đốc",
+      "C. Chủ tịch công ty, Giám đốc hoặc Tổng giám đốc và Kiểm soát viên khi công ty TNHH một thành viên là doanh nghiệp tư nhân",
+      "D. Chủ tịch công ty, Giám đốc hoặc Tổng giám đốc và Kiểm soát viên hoặc Hội đồng thành viên, Giám đốc hoặc Tổng giám đốc và Kiểm soát viên"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 1 Điều 79 Luật Doanh nghiệp 2020]<\/b> Tổ chức quản lý theo 1 trong 2 mô hình: (1) Chủ tịch công ty, Giám đốc/Tổng giám đốc; hoặc (2) Hội đồng thành viên, Chủ tịch Hội đồng thành viên, Giám đốc/Tổng giám đốc. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 93,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 93,
+    "question": "Câu 93: Theo quy định của Luật Doanh nghiệp hiện hành, cuộc họp Hội đồng thành viên công ty TNHH một thành viên được tiến hành khi có?",
+    "options": [
+      "A. Ít nhất 2/3 tổng số thành viên Hội đồng thành viên dự họp",
+      "B. Trên 2/3 tổng số thành viên Hội đồng thành viên dự họp",
+      "C. Có số thành viên dự họp đại diện cho ít nhất 65% vốn điều lệ",
+      "D. Từ 3/4 tổng số thành viên Hội đồng thành viên dự họp"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 5 Điều 80 Luật Doanh nghiệp 2020]<\/b> Cuộc họp HĐTV công ty TNHH một thành viên được tiến hành khi có ít nhất 2/3 tổng số thành viên HĐTV dự họp. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 94,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 94,
+    "question": "Câu 94: Theo quy định của Luật Doanh nghiệp hiện hành, nếu chủ sở hữu công ty TNHH một thành viên là cá nhân mà bị hạn chế hoặc mất năng lực hành vi dân sự, có khó khăn trong nhận thức, làm chủ hành vi thì:",
+    "options": [
+      "A. Quyền và nghĩa vụ của chủ sở hữu công ty được thực hiện thông qua người giám hộ",
+      "B. Quyền và nghĩa vụ của chủ sở hữu công ty được thực hiện thông qua người đại diện",
+      "C. Tư cách chủ sở hữu công ty sẽ bị chấm dứt",
+      "D. Tất cả A, B, C đều đúng"
+    ],
+    "answer": 1,
+    "explanation": "<b>[Khoản 3 Điều 78 Luật Doanh nghiệp 2020]<\/b> Quyền và nghĩa vụ của chủ sở hữu công ty được thực hiện thông qua người đại diện. <br><b>Đáp án đúng: B<\/b>"
+  },
+  {
+    "id": 95,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 95,
+    "question": "Câu 95: Theo quy định của Luật Doanh nghiệp hiện hành, doanh nghiệp nhà nước là doanh nghiệp do Nhà nước nắm giữ:",
+    "options": [
+      "A. Trên 50% vốn điều lệ, tổng số cổ phần có quyền biểu quyết của doanh nghiệp đó",
+      "B. 100% vốn điều lệ của doanh nghiệp đó (chỉ duy nhất loại này)",
+      "C. Từ 51% vốn điều lệ của doanh nghiệp đó trở lên",
+      "D. 50% vốn điều lệ, tổng số cổ phần có quyền biểu quyết của doanh nghiệp đó"
+    ],
+    "answer": 0,
+    "explanation": "<b>[Khoản 1 Điều 88 Luật Doanh nghiệp 2020]<\/b> Doanh nghiệp nhà nước bao gồm doanh nghiệp do Nhà nước nắm giữ 100% vốn điều lệ và doanh nghiệp do Nhà nước nắm giữ trên 50% vốn điều lệ hoặc tổng số cổ phần có quyền biểu quyết. <br><b>Đáp án đúng: A<\/b>"
+  },
+  {
+    "id": 96,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 96,
+    "question": "Câu 96: Theo quy định của Luật Doanh nghiệp hiện hành, Chủ tịch công ty trách nhiệm hữu hạn một thành viên do:",
+    "options": [
+      "A. Hội đồng thành viên bầu",
+      "B. Chủ sở hữu công ty chỉ định",
+      "C. Hội đồng thành viên và Ban kiểm soát bầu",
+      "D. Chủ sở hữu công ty bổ nhiệm"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 81 Luật Doanh nghiệp 2020]<\/b> Chủ tịch công ty do chủ sở hữu công ty bổ nhiệm. <br><b>Đáp án đúng: D<\/b>"
+  },
+  {
+    "id": 97,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 97,
+    "question": "Câu 97: Trong công ty trách nhiệm hữu hạn một thành viên, chủ sở hữu công ty có thể là?",
+    "options": [
+      "A. Tổ chức",
+      "B. Cá nhân",
+      "C. Tổ chức hoặc cá nhân",
+      "D. Tổ chức có tư cách pháp nhân"
+    ],
+    "answer": 2,
+    "explanation": "<b>[Khoản 1 Điều 74 Luật Doanh nghiệp 2020]<\/b> Công ty TNHH một thành viên là doanh nghiệp do một tổ chức hoặc một cá nhân làm chủ sở hữu. <br><b>Đáp án đúng: C<\/b>"
+  },
+  {
+    "id": 98,
+    "tab": "GK",
+    "chapter": "GK",
+    "chapterName": "Kiểm tra Giữa kỳ - Luật Doanh nghiệp",
+    "qNum": 98,
+    "question": "Câu 98: Theo quy định của Luật Doanh nghiệp hiện hành, doanh nghiệp nhà nước được tổ chức theo hình thức nào sau đây?",
+    "options": [
+      "A. Công ty hợp danh",
+      "B. Công ty cổ phần",
+      "C. Công ty trách nhiệm hữu hạn một thành viên",
+      "D. Công ty cổ phần, công ty trách nhiệm hữu hạn một thành viên, công ty trách nhiệm hữu hạn 2 thành viên trở lên"
+    ],
+    "answer": 3,
+    "explanation": "<b>[Khoản 1 Điều 88 Luật Doanh nghiệp 2020]<\/b> Doanh nghiệp nhà nước được tổ chức quản lý dưới hình thức công ty trách nhiệm hữu hạn (1TV và 2TV trở lên) và công ty cổ phần. <br><b>Đáp án đúng: D<\/b>"
+  }
+];
+
+    // TRẠNG THÁI ỨNG DỤNG
+    let currentChapter = 'GK';
+    let chapterFilteredQuestions = [];
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let wrongAnswers = [];
+    let isReviewMode = false;
+
+    // DOM ELEMENTS
+    const qText = document.getElementById('q-text');
+    const optionsContainer = document.getElementById('options-container');
+    const btnAction = document.getElementById('btn-action'); 
+    const btnPrev = document.getElementById('btn-prev');
+    const scoreDisplay = document.getElementById('score');
+    const wrongDisplay = document.getElementById('wrongCount');
+    const explanationArea = document.getElementById('explanation-area');
+    const explanationText = document.getElementById('explanation-text');
+    const reviewBtn = document.getElementById('btn-review');
+    const reviewAlert = document.getElementById('review-alert');
+    const chapterBadge = document.getElementById('chapter-badge');
+    const pageTitle = document.getElementById('page-title');
+    const menuHeading = document.getElementById('menu-heading');
+
+    // MENU DANH SÁCH BÊN PHẢI
+    const questionMenu = document.getElementById('question-menu');
+    const questionMenuOverlay = document.getElementById('question-menu-overlay');
+    const questionList = document.getElementById('question-list');
+    const questionMenuInfo = document.getElementById('question-menu-info');
+
+    // CHUYỂN CHƯƠNG KHI BẤM NÚT PILL TAB
+    function selectChapter(chap) {
+        currentChapter = chap;
+        isReviewMode = false;
+        reviewAlert.style.display = 'none';
+
+        // Cập nhật giao diện tab pills
+        document.querySelectorAll('.pill-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        const activeBtn = document.getElementById('pill-' + chap);
+        if (activeBtn) activeBtn.classList.add('active');
+
+        // Lọc câu hỏi theo tab
+        chapterFilteredQuestions = rawQuestionsData.filter(q => q.tab === chap);
+        chapterBadge.innerText = "Đề mục: Kiểm tra Giữa kỳ (Luật Doanh nghiệp 2020)";
+        pageTitle.innerText = "Luật Kinh Doanh: Kiểm Tra Giữa Kỳ (98 Câu)";
+        menuHeading.innerText = "📚 Đề Giữa Kỳ (98 câu)";
+
+        questions = [...chapterFilteredQuestions];
+        currentQuestionIndex = 0;
+        loadQuestion(0);
+        buildQuestionList();
+        updateStats();
+    }
+
+    // XÂY DỰNG DANH SÁCH CÂU HỎI TRONG MENU BÊN PHẢI
+    function buildQuestionList() {
+        questionList.innerHTML = '';
+
+        if (questions.length === 0) {
+            questionMenuInfo.innerText = 'Không có câu hỏi nào.';
+            return;
+        }
+
+        questionMenuInfo.innerText = `Đang có ${questions.length} câu. Bấm vào số câu để làm:`;
+
+        questions.forEach((q, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'question-number-btn';
+            btn.innerText = `Câu ${q.id}`;
+            btn.title = q.question;
+
+            if (index === currentQuestionIndex) {
+                btn.classList.add('current');
+            }
+
+            if (q.answeredCorrect) {
+                btn.classList.add('correct-mark');
+            } else if (q.answeredWrong) {
+                btn.classList.add('wrong-mark');
+            }
+
+            btn.onclick = () => goToQuestion(index);
+            questionList.appendChild(btn);
+        });
+    }
+
+    function toggleQuestionMenu() {
+        const isOpen = questionMenu.classList.contains('show');
+        if (isOpen) {
+            closeQuestionMenu();
+        } else {
+            buildQuestionList();
+            questionMenu.classList.add('show');
+            questionMenuOverlay.classList.add('show');
+        }
+    }
+
+    function closeQuestionMenu() {
+        questionMenu.classList.remove('show');
+        questionMenuOverlay.classList.remove('show');
+    }
+
+    function goToQuestion(index) {
+        if (index < 0 || index >= questions.length) return;
+        currentQuestionIndex = index;
+        loadQuestion(currentQuestionIndex);
+        buildQuestionList();
+        closeQuestionMenu();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // HIỂN THỊ CÂU HỎI
+    function loadQuestion(index) {
+        if (questions.length === 0) {
+            qText.innerText = "Không có câu hỏi trong danh sách.";
+            optionsContainer.innerHTML = "";
+            btnAction.style.display = 'none';
+            explanationArea.style.display = 'none';
+            return;
+        }
+
+        const q = questions[index];
+        qText.innerText = q.question;
+        
+        optionsContainer.innerHTML = '';
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => selectOption(i, btn);
+            optionsContainer.appendChild(btn);
+        });
+
+        btnAction.style.display = 'none';
+        explanationArea.style.display = 'none';
+        btnPrev.disabled = (index === 0);
+
+        // Đánh dấu câu hiện tại trong menu nếu đang mở
+        if (typeof questionList !== 'undefined') {
+            questionList.querySelectorAll('.question-number-btn').forEach((btn, i) => {
+                btn.classList.toggle('current', i === index);
+            });
+        }
+    }
+
+    // CHỌN ĐÁP ÁN VÀ KIỂM TRA
+    function selectOption(index, btnElement) {
+        const buttons = document.querySelectorAll('.option-btn');
+        if (buttons[0].classList.contains('disabled')) return;
+
+        const q = questions[currentQuestionIndex];
+        const correctIndex = q.answer;
+
+        buttons.forEach(b => {
+            b.classList.add('disabled');
+            b.onclick = null;
+        });
+
+        if (index === correctIndex) {
+            btnElement.classList.add('correct');
+            btnElement.innerText += "  ✅ (Chính xác)";
+            q.answeredCorrect = true;
+            q.answeredWrong = false;
+            if (!q.hasScoreCounted) { 
+                score++;
+                q.hasScoreCounted = true;
+            }
+        } else {
+            btnElement.classList.add('wrong');
+            btnElement.innerText += "  ❌";
+            buttons[correctIndex].classList.add('correct'); 
+            buttons[correctIndex].innerText += "  (Đáp án đúng)";
+            
+            explanationArea.style.display = 'block';
+            explanationText.innerHTML = q.explanation;
+
+            q.answeredWrong = true;
+            q.answeredCorrect = false;
+            
+            if (!wrongAnswers.find(item => item.id === q.id)) {
+                wrongAnswers.push(q);
+            }
+        }
+
+        updateStats();
+        buildQuestionList();
+
+        btnAction.style.display = 'block';
+        if (currentQuestionIndex === questions.length - 1) {
+            btnAction.innerText = "Hoàn thành phần này 🎉";
+        } else {
+            btnAction.innerText = "Câu tiếp theo ❯";
+        }
+    }
+
+    // ĐIỀU HƯỚNG
+    function changeQuestion(direction) {
+        currentQuestionIndex += direction;
+        
+        if (currentQuestionIndex < 0) currentQuestionIndex = 0;
+        if (currentQuestionIndex >= questions.length) {
+            alert("Bạn đã hoàn thành danh sách câu hỏi hiện tại!");
+            currentQuestionIndex = questions.length - 1;
+            return;
+        }
+        
+        loadQuestion(currentQuestionIndex);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStats() {
+        scoreDisplay.innerText = score;
+        wrongDisplay.innerText = wrongAnswers.length;
+        reviewBtn.innerText = `Ôn câu sai (${wrongAnswers.length})`;
+        
+        if (wrongAnswers.length > 0) {
+            reviewBtn.classList.replace('btn-secondary', 'btn-warning');
+            reviewBtn.disabled = false;
+        } else {
+            reviewBtn.classList.replace('btn-warning', 'btn-secondary');
+            reviewBtn.disabled = true;
+        }
+    }
+
+    // CHẾ ĐỘ ÔN CÂU SAI
+    function toggleReviewMode() {
+        if (wrongAnswers.length === 0) return;
+
+        isReviewMode = !isReviewMode;
+        
+        if (isReviewMode) {
+            questions = [...wrongAnswers];
+            reviewAlert.style.display = 'block';
+            reviewBtn.innerText = "Quay lại danh sách câu hỏi";
+        } else {
+            questions = [...chapterFilteredQuestions];
+            reviewAlert.style.display = 'none';
+        }
+        
+        currentQuestionIndex = 0;
+        loadQuestion(0);
+        updateStats();
+        buildQuestionList();
+    }
+
+    // RANDOM CÂU HỎI
+    function shuffleQuestions() {
+        if (confirm("Bạn có muốn xáo trộn thứ tự các câu hỏi để thử thách bản thân không?")) {
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+            currentQuestionIndex = 0;
+            loadQuestion(0);
+            buildQuestionList();
+        }
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeQuestionMenu();
+        }
+    });
+
+    // KHỞI CHẠY LẦN ĐẦU
+    selectChapter('GK');
+</script>
+
+</body>
+</html>
